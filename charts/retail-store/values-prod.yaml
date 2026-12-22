@@ -1,0 +1,42 @@
+environment: prod
+awsRegion: us-east-1
+
+ecrRegistry: "749474900204.dkr.ecr.us-east-1.amazonaws.com"
+
+images:
+  ui:
+    repository: "retail-store-dev-ui"
+    tag: "latest"
+  catalog:
+    repository: "retail-store-dev-catalog"
+    tag: "latest"
+  checkout:
+    repository: "retail-store-dev-checkout"
+    tag: "latest"
+  cart:
+    repository: "retail-store-dev-cart"
+    tag: "latest"
+  orders:
+    repository: "retail-store-dev-orders"
+    tag: "latest"
+
+replicas:
+  ui: 3
+  catalog: 2
+  checkout: 2
+  cart: 2
+  orders: 2
+
+ui:
+  theme: "default"
+
+dynamodb:
+  tableName: "retail-store-dev-carts"
+  cartServiceRoleArn: "REPLACE_WITH_CART_IRSA_ROLE_ARN"
+
+rds:
+  secretName: "retail-store/dev/orders-db"
+
+ingress:
+  enabled: false
+  wafAclArn: "REPLACE_WITH_WAF_ACL_ARN"

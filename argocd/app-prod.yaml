@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: retail-store-prod
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/mataz96/retail-store-gitops.git
+    targetRevision: main
+    path: charts/retail-store
+    helm:
+      valueFiles:
+        - values-prod.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: retail-prod
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

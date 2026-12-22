@@ -1,0 +1,76 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: cart-sa
+  annotations:
+    eks.amazonaws.com/role-arn: "{{ .Values.dynamodb.cartServiceRoleArn }}"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cart
+  labels:
+    app: cart
+    environment: {{ .Values.environment }}
+spec:
+  replicas: {{ .Values.replicas.cart }}
+  selector:
+    matchLabels:
+      app: cart
+  template:
+    metadata:
+      labels:
+        app: cart
+        version: v1
+    spec:
+      serviceAccountName: cart-sa
+      containers:
+        - name: cart
+          image: "{{ .Values.ecrRegistry }}/{{ .Values.images.cart.repository }}:{{ .Values.images.cart.tag }}"
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: AWS_REGION
+              value: "{{ .Values.awsRegion }}"
+            - name: RETAIL_CART_PERSISTENCE_PROVIDER
+              value: "dynamodb"
+            - name: RETAIL_CART_PERSISTENCE_DYNAMODB_TABLE_NAME
+              value: "{{ .Values.dynamodb.tableName }}"
+            - name: RETAIL_CART_PERSISTENCE_DYNAMODB_CREATE_TABLE
+              value: "false"
+          resources:
+            requests:
+              cpu: 150m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 25
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 40
+            periodSeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cart
+  labels:
+    app: cart
+spec:
+  type: ClusterIP
+  selector:
+    app: cart
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080

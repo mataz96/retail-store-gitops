@@ -1,0 +1,100 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: ui
+  labels:
+    app: ui
+    environment: {{ .Values.environment }}
+spec:
+  replicas: {{ .Values.replicas.ui }}
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: ui
+  template:
+    metadata:
+      labels:
+        app: ui
+    spec:
+      containers:
+        - name: ui
+          image: "{{ .Values.ecrRegistry }}/{{ .Values.images.ui.repository }}:{{ .Values.images.ui.tag }}"
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: RETAIL_UI_THEME
+              value: "{{ .Values.ui.theme }}"
+            - name: RETAIL_UI_ENDPOINTS_CATALOG
+              value: "http://catalog:8080"
+            - name: RETAIL_UI_ENDPOINTS_CARTS
+              value: "http://cart:8080"
+            - name: RETAIL_UI_ENDPOINTS_CHECKOUT
+              value: "http://checkout:8080"
+            - name: RETAIL_UI_ENDPOINTS_ORDERS
+              value: "http://orders:8080"
+          resources:
+            requests:
+              cpu: 150m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 25
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 40
+            periodSeconds: 15
+  strategy:
+    canary:
+      canaryService: ui-canary
+      stableService: ui-stable
+      trafficRouting:
+        istio:
+          virtualService:
+            name: ui-vsvc
+            routes:
+              - primary
+      steps:
+        - setWeight: 20
+        - pause: {}
+        - setWeight: 50
+        - pause: { duration: 30s }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ui-stable
+  labels:
+    app: ui
+spec:
+  type: ClusterIP
+  selector:
+    app: ui
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ui-canary
+  labels:
+    app: ui
+spec:
+  type: ClusterIP
+  selector:
+    app: ui
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
