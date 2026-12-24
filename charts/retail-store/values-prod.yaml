@@ -32,11 +32,11 @@ ui:
 
 dynamodb:
   tableName: "retail-store-dev-carts"
-  cartServiceRoleArn: "REPLACE_WITH_CART_IRSA_ROLE_ARN"
+  cartServiceRoleArn: "arn:aws:iam::749474900204:role/retail-store-dev-cart-service-role"
 
 rds:
   secretName: "retail-store/dev/orders-db"
 
 ingress:
   enabled: false
-  wafAclArn: "REPLACE_WITH_WAF_ACL_ARN"
+  wafAclArn: "arn:aws:wafv2:us-east-1:749474900204:regional/webacl/retail-store-dev-waf/280922c0-587e-419f-995c-7f457eb17be5"
