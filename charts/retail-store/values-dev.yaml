@@ -21,7 +21,7 @@ images:
     tag: "latest"
 
 replicas:
-  ui: 2
+  ui: 1
   catalog: 1
   checkout: 1
   cart: 1
