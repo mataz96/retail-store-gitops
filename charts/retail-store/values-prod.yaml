@@ -21,11 +21,11 @@ images:
     tag: "latest"
 
 replicas:
-  ui: 3
-  catalog: 2
-  checkout: 2
-  cart: 2
-  orders: 2
+  ui: 1
+  catalog: 1
+  checkout: 1
+  cart: 1
+  orders: 1
 
 ui:
   theme: "default"
