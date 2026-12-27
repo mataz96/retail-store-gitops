@@ -39,4 +39,4 @@ rds:
 
 ingress:
   enabled: true
-  wafAclArn: "arn:aws:wafv2:us-east-1:749474900204:regional/webacl/retail-store-dev-waf/280922c0-587e-419f-995c-7f457eb17be5"
+  wafAclArn: "arn:aws:wafv2:us-east-1:749474900204:regional/webacl/retail-store-dev-waf/f703c7bf-44b1-44d8-8d59-2e08c3ba7875"
