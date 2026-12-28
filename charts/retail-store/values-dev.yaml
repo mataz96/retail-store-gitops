@@ -28,7 +28,7 @@ replicas:
   orders: 1
 
 ui:
-  theme: "orange"
+  theme: "green"
 
 dynamodb:
   tableName: "retail-store-dev-carts"
