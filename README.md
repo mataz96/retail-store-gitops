@@ -55,7 +55,7 @@ retail-store-gitops/
 
 ## Observing Accurate Canary Percentages in Grafana
 
-When `ui-stable` and `ui-canary` both select a single pod after rollout completion, mixing `reporter="source"` and `reporter="destination"` Envoy metrics causes double counting (a `50%/50%` artifact in Kiali). Use this PromQL query in **Grafana → Explore → Prometheus** to measure the true ingress traffic split:
+When `ui-stable` and `ui-canary` both select a single pod after rollout completion, mixing `reporter="source"` and `reporter="destination"` Envoy metrics causes double counting (a `50%/50%` artifact). Use this PromQL query in **Grafana → Explore → Prometheus** to measure the true ingress traffic split:
 
 ```promql
 100 * sum(rate(istio_requests_total{reporter="source",destination_service_namespace="retail-dev",destination_service_name=~"ui-.*"}[1m])) by (destination_service_name)
@@ -97,4 +97,4 @@ helm template retail-store-prod charts/retail-store -f charts/retail-store/value
 
 ![EKS Nodes, Pods, and External Secrets](https://raw.githubusercontent.com/mataz96/retail-store-infra/main/docs/screenshots/07-eks-pods-secrets.png)
 
-For full architecture diagrams, Terraform infrastructure, security proofs, and safe teardown instructions, see **[retail-store-infra](https://github.com/mataz96/retail-store-infra)**.
+For full architecture diagrams, Terraform infrastructure, and security proofs, see **[retail-store-infra](https://github.com/mataz96/retail-store-infra)**.
