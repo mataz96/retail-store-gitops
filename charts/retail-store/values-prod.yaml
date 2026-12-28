@@ -39,4 +39,5 @@ rds:
 
 ingress:
   enabled: false
-  wafAclArn: "arn:aws:wafv2:us-east-1:749474900204:regional/webacl/retail-store-dev-waf/280922c0-587e-419f-995c-7f457eb17be5"
+  # Unused while ingress.enabled is false; replace with the prod WAFv2 WebACL ARN when enabling a dedicated prod ALB.
+  wafAclArn: "REPLACE_WITH_PROD_WAF_ACL_ARN"
